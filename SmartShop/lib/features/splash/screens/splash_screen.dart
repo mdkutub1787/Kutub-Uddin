@@ -5,6 +5,7 @@ import '../../../routes/app_routes.dart';
 import '../../auth/riverpod/auth_notifier.dart';
 import '../../../core/constants/constants.dart';
 import '../../../core/providers.dart';
+import '../../../services/app_update_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -34,53 +35,79 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   }
 
   Future<void> _initializeApp() async {
-    await Future.delayed(const Duration(seconds: 3));
+    // 1. Check for Google Play Store in-app update in background safely
+    try {
+      AppUpdateService.instance.checkForUpdate(isFlexible: true);
+    } catch (_) {}
+
+    // Wait minimal time for splash animation (1.2s)
+    await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
 
-    final client = ref.read(supabaseClientProvider);
-
-    // 1. Check Maintenance Mode
     try {
-      final configRes = await client.from(AppConstants.systemConfigTable).select().eq('key', 'maintenance_mode').maybeSingle();
-      if (configRes != null && configRes['value'] == 'true') {
-        _showMaintenanceDialog();
-        return;
-      }
-    } catch (e) {
-      debugPrint("Config check failed: $e");
-    }
+      final client = ref.read(supabaseClientProvider);
 
-    // 2. Check Auth and User Role
-    final session = client.auth.currentSession;
-    if (session != null) {
+      // 2. Check Maintenance Mode with 2 second timeout
       try {
-        final userRes = await client.from(AppConstants.usersTable).select('isActive, role').eq('id', session.user.id).maybeSingle();
-
-        if (userRes != null && userRes['isActive'] == false) {
-          await client.auth.signOut();
-          _showAccountBlockedDialog();
+        final configRes = await client
+            .from(AppConstants.systemConfigTable)
+            .select()
+            .eq('key', 'maintenance_mode')
+            .maybeSingle()
+            .timeout(const Duration(seconds: 2));
+            
+        if (configRes != null && configRes['value'] == 'true') {
+          if (mounted) _showMaintenanceDialog();
           return;
         }
+      } catch (e) {
+        debugPrint("Config check skipped/timeout: $e");
+      }
 
-        await ref.read(authNotifierProvider.notifier).loadUser();
-        final user = ref.read(authNotifierProvider).value;
-        if (mounted) {
-          if (user != null) {
-            if (user.role == 'admin' || user.role == 'super_admin' || user.role == 'owner') {
+      // 3. Check Auth and User Session
+      final session = client.auth.currentSession;
+      if (session != null) {
+        try {
+          // Check if active with timeout
+          final userRes = await client
+              .from(AppConstants.usersTable)
+              .select('isActive, role')
+              .eq('id', session.user.id)
+              .maybeSingle()
+              .timeout(const Duration(seconds: 2));
+
+          if (userRes != null && userRes['isActive'] == false) {
+            await client.auth.signOut();
+            if (mounted) _showAccountBlockedDialog();
+            return;
+          }
+
+          // Fetch user in authNotifier
+          try {
+            await ref.read(authNotifierProvider.notifier).loadUser().timeout(const Duration(seconds: 2));
+          } catch (_) {}
+
+          final user = ref.read(authNotifierProvider).value;
+
+          if (mounted) {
+            final role = user?.role ?? userRes?['role'];
+            if (role == 'admin' || role == 'super_admin' || role == 'owner') {
               Navigator.pushReplacementNamed(context, AppRoutes.adminDashboard);
-            } else if (user.role == 'delivery_man') {
+            } else if (role == 'delivery_man') {
               Navigator.pushReplacementNamed(context, AppRoutes.deliveryDashboard);
             } else {
               Navigator.pushReplacementNamed(context, AppRoutes.main);
             }
-          } else {
-            Navigator.pushReplacementNamed(context, AppRoutes.main);
           }
+        } catch (e) {
+          debugPrint("User data load error, fallback navigating: $e");
+          if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.main);
         }
-      } catch (e) {
+      } else {
         if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
       }
-    } else {
+    } catch (e) {
+      debugPrint("Fatal splash routing error: $e");
       if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
     }
   }
@@ -121,7 +148,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                   width: 120, 
                   height: 120,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.shopping_cart_rounded, size: 80, color: Colors.teal)
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.shopping_cart_rounded, size: 80, color: Colors.teal)
                 ),
               ),
             ),

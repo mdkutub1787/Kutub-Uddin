@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../riverpod/product_notifier.dart';
 import '../../../widgets/product_card.dart';
 import '../../../widgets/custom_app_bar.dart';
-import '../../../core/riverpod/settings_notifier.dart';
+import '../../../core/app_strings.dart';
 
 class AllProductsScreen extends ConsumerWidget {
   final String title;
@@ -19,16 +19,16 @@ class AllProductsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final productState = ref.watch(productNotifierProvider);
-    final settings = ref.watch(settingsProvider);
     
     final products = categoryId != null 
         ? productState.allProducts.where((p) => p.categoryId == categoryId).toList()
         : productState.allProducts;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: CustomAppBar(title: title),
       body: products.isEmpty
-          ? const Center(child: Text("No products found"))
+          ? Center(child: Text(AppStrings.noProductsFound.tr()))
           : GridView.builder(
               padding: const EdgeInsets.all(16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

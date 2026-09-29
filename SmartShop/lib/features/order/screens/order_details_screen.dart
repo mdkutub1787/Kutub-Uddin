@@ -26,8 +26,10 @@ class OrderDetailsScreen extends ConsumerWidget {
     bool isAdminView = auth?.role == 'admin' || auth?.role == 'super_admin';
     bool isSuperAdmin = auth?.role == 'super_admin';
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: CustomAppBar(
         title: AppStrings.orderDetails.tr(),
         actions: [
@@ -72,6 +74,7 @@ class OrderDetailsScreen extends ConsumerWidget {
   }
 
   Widget _buildTrackingTimeline(BuildContext context, dynamic settings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final List<String> statuses = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
     int currentIndex = statuses.indexOf(order.status);
     if (order.status == 'Cancelled') currentIndex = -1;
@@ -79,9 +82,10 @@ class OrderDetailsScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10)],
+        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.1)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03), blurRadius: 10)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,17 +106,17 @@ class OrderDetailsScreen extends ConsumerWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: isCompleted ? settings.primaryColor : Colors.grey[200],
+                            color: isCompleted ? settings.primaryColor : (isDark ? const Color(0xFF334155) : Colors.grey[200]),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             isCompleted ? Icons.check : Icons.circle,
                             size: 14,
-                            color: isCompleted ? Colors.white : Colors.grey[400],
+                            color: isCompleted ? Colors.white : (isDark ? Colors.grey[500] : Colors.grey[400]),
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(statuses[index], style: TextStyle(fontSize: 10, fontWeight: isCompleted ? FontWeight.bold : FontWeight.normal, color: isCompleted ? Colors.black87 : Colors.grey)),
+                        Text(statuses[index], style: TextStyle(fontSize: 10, fontWeight: isCompleted ? FontWeight.bold : FontWeight.normal, color: isCompleted ? (isDark ? Colors.white : Colors.black87) : Colors.grey)),
                       ],
                     ),
                     if (!isLast)
@@ -120,7 +124,7 @@ class OrderDetailsScreen extends ConsumerWidget {
                         child: Container(
                           height: 2,
                           margin: const EdgeInsets.only(bottom: 20),
-                          color: index < currentIndex ? settings.primaryColor : Colors.grey[200],
+                          color: index < currentIndex ? settings.primaryColor : (isDark ? const Color(0xFF334155) : Colors.grey[200]),
                         ),
                       ),
                   ],
@@ -239,41 +243,47 @@ class OrderDetailsScreen extends ConsumerWidget {
   }
 
   Widget _buildOrderInfoCard(BuildContext context, dynamic settings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
+      color: Theme.of(context).cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.15)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppStrings.status.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                Text(AppStrings.status.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13, fontWeight: FontWeight.w600)),
                 _buildStatusBadge(order.status),
               ],
             ),
-            const Divider(height: 16),
-            Text(AppStrings.orderId.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13)),
-            SelectableText(order.id, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            const Divider(height: 20),
+            Text(AppStrings.orderId.tr(), style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            const SizedBox(height: 2),
+            SelectableText(order.id, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(AppStrings.date.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13)), Text(DateFormat('dd MMM yyyy, hh:mm a').format(order.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))])),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(AppStrings.paymentMethod.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13)), Text(order.paymentMethod, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(AppStrings.date.tr(), style: const TextStyle(color: Colors.grey, fontSize: 12)), const SizedBox(height: 2), Text(DateFormat('dd MMM yyyy, hh:mm a').format(order.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(AppStrings.paymentMethod.tr(), style: const TextStyle(color: Colors.grey, fontSize: 12)), const SizedBox(height: 2), Text(order.paymentMethod, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))])),
               ],
             ),
             const Divider(height: 24),
-            Text(AppStrings.shippingAddress.tr(), style: const TextStyle(color: Colors.grey, fontSize: 13)),
+            Text(AppStrings.shippingAddress.tr(), style: const TextStyle(color: Colors.grey, fontSize: 12)),
             const SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.location_on_outlined, size: 18, color: settings.primaryColor),
                 const SizedBox(width: 8),
-                Expanded(child: Text(order.userAddress, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
+                Expanded(child: Text(order.userAddress, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13))),
               ],
             ),
           ],
@@ -283,6 +293,7 @@ class OrderDetailsScreen extends ConsumerWidget {
   }
 
   Widget _buildItemsList(BuildContext context, dynamic settings, String currency) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -291,13 +302,17 @@ class OrderDetailsScreen extends ConsumerWidget {
         final item = order.items[index];
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withValues(alpha: 0.1))),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.15)),
+          ),
           child: Row(
             children: [
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(item.product.imageUrl, width: 50, height: 50, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => Container(width: 50, height: 50, color: Colors.grey[200], child: const Icon(Icons.image_not_supported, size: 20)))),
+              ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(item.product.imageUrl, width: 55, height: 55, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => Container(width: 55, height: 55, color: isDark ? const Color(0xFF334155) : Colors.grey[200], child: const Icon(Icons.image_not_supported, size: 20)))),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.product.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis), Text("$currency ${NumberFormat('#,##,###').format(item.product.price.toInt())} x ${item.quantity}", style: const TextStyle(color: Colors.grey, fontSize: 12))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.product.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis), const SizedBox(height: 4), Text("$currency ${NumberFormat('#,##,###').format(item.product.price.toInt())} x ${item.quantity}", style: const TextStyle(color: Colors.grey, fontSize: 12))])),
               Text("$currency ${NumberFormat('#,##,###').format((item.product.price * item.quantity).toInt())}", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: settings.primaryColor)),
             ],
           ),
@@ -308,14 +323,19 @@ class OrderDetailsScreen extends ConsumerWidget {
 
   Widget _buildPriceSummary(BuildContext context, dynamic settings, String currency) {
     final double subtotal = order.totalAmount - order.deliveryFee;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: settings.primaryColor.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : settings.primaryColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? const Color(0xFF334155) : settings.primaryColor.withValues(alpha: 0.15)),
+      ),
       child: Column(
         children: [
-          _sumRow(AppStrings.subtotal.tr(), subtotal.toInt(), currency),
+          _sumRow(context, AppStrings.subtotal.tr(), subtotal.toInt(), currency),
           const SizedBox(height: 8),
-          _sumRow(AppStrings.deliveryFee.tr(), order.deliveryFee.toInt(), currency),
+          _sumRow(context, AppStrings.deliveryFee.tr(), order.deliveryFee.toInt(), currency),
           const Divider(height: 24),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(AppStrings.totalAmount.tr(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)), Text("$currency ${order.totalAmount.toInt()}", style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: settings.primaryColor))]),
         ],
@@ -323,7 +343,16 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _sumRow(String label, int val, String currency) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(label, style: const TextStyle(fontSize: 14, color: Colors.black54)), Text("$currency $val", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))]);
+  Widget _sumRow(BuildContext context, String label, int val, String currency) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[400] : Colors.black54)),
+        Text("$currency $val", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
 
   Widget _buildCancelButton(BuildContext context, WidgetRef ref) {
     return SizedBox(width: double.infinity, height: 55, child: OutlinedButton(onPressed: () => _showCancelDialog(context, ref), style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: const BorderSide(color: Colors.red), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))), child: Text(AppStrings.cancelOrder.tr(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))));

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:intl/intl.dart';
 import '../../../core/constants/constants.dart';
 import '../../../core/providers.dart';
 import '../riverpod/support_notifier.dart';
@@ -152,13 +150,14 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
         ),
         Expanded(
           child: Container(
-            color: const Color(0xFFF5F7FA),
+            color: Theme.of(context).scaffoldBackgroundColor,
             child: ListView.builder(
               padding: const EdgeInsets.all(20),
               itemCount: messages.length,
               itemBuilder: (context, index) {
                 final msg = messages[index];
                 bool isMe = !msg.isAdmin;
+                final isDark = Theme.of(context).brightness == Brightness.dark;
                 return Align(
                   alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
@@ -166,7 +165,10 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                     constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
                     decoration: BoxDecoration(
-                      color: isMe ? const Color(0xFF1B3128) : Colors.white,
+                      color: isMe 
+                          ? settings.primaryColor 
+                          : (isDark ? const Color(0xFF1E293B) : Colors.white),
+                      border: (!isMe && isDark) ? Border.all(color: const Color(0xFF334155)) : null,
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, 2))],
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(20),
@@ -180,12 +182,22 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                       children: [
                         Text(
                           msg.message,
-                          style: TextStyle(color: isMe ? Colors.white : Colors.black87, fontSize: 14, height: 1.4),
+                          style: TextStyle(
+                            color: isMe 
+                                ? Colors.white 
+                                : (isDark ? Colors.white : Colors.black87), 
+                            fontSize: 14, 
+                            height: 1.4
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           DateFormat('hh:mm a').format(msg.timestamp),
-                          style: TextStyle(color: isMe ? Colors.white54 : Colors.grey[500], fontSize: 10, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: isMe ? Colors.white70 : (isDark ? Colors.grey[400] : Colors.grey[500]), 
+                            fontSize: 10, 
+                            fontWeight: FontWeight.bold
+                          ),
                         ),
                       ],
                     ),
@@ -195,17 +207,19 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             ),
           ),
         ),
-        _buildInputArea(user),
+        _buildInputArea(user, settings),
       ],
     );
   }
 
-  Widget _buildInputArea(dynamic user) {
+  Widget _buildInputArea(dynamic user, dynamic settings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, -5))],
+        color: Theme.of(context).cardColor,
+        border: isDark ? const Border(top: BorderSide(color: Color(0xFF334155), width: 1)) : null,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03), blurRadius: 10, offset: const Offset(0, -5))],
       ),
       child: SafeArea(
         child: Row(
@@ -213,15 +227,16 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F7FA),
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF5F7FA),
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                  border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.2)),
                 ),
                 child: TextField(
                   controller: _messageController,
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                   decoration: InputDecoration(
                     hintText: AppStrings.typeMessage.tr(),
-                    hintStyle: TextStyle(color: Colors.grey[400]),
+                    hintStyle: TextStyle(color: isDark ? Colors.grey[500] : Colors.grey[400]),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   ),
@@ -243,8 +258,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               },
               child: Container(
                 padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1B3128),
+                decoration: BoxDecoration(
+                  color: settings.primaryColor,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),

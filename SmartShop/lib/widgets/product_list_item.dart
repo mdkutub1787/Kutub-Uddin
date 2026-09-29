@@ -55,7 +55,7 @@ class ProductListItem extends ConsumerWidget {
                     width: 80,
                     height: 80,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (context, error, stackTrace) => Container(
                       width: 80,
                       height: 80,
                       color: Colors.grey[100],

@@ -6,6 +6,7 @@ import '../../../widgets/product_list_item.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/empty_state_widget.dart';
 import '../../../core/riverpod/navigation_notifier.dart';
+import '../../../core/app_strings.dart';
 import 'package:smart_shop/widgets/custom_loading.dart';
 
 class WishlistScreen extends ConsumerWidget {
@@ -16,15 +17,16 @@ class WishlistScreen extends ConsumerWidget {
     final wishlistState = ref.watch(wishlistNotifierProvider);
 
     return Scaffold(
-      appBar: CustomAppBar(title: "My Favorites"),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: CustomAppBar(title: AppStrings.myWishlist.tr()),
       body: wishlistState.when(
         data: (products) {
           if (products.isEmpty) {
             return EmptyStateWidget(
               icon: Icons.favorite_border_rounded,
-              title: "Wishlist is Empty",
-              subtitle: "Save products you like to buy them later!",
-              actionText: "Go Shopping",
+              title: AppStrings.emptyWishlist.tr(),
+              subtitle: AppStrings.emptyWishlistMsg.tr(),
+              actionText: AppStrings.continueShopping.tr(),
               onAction: () => ref.read(navigationNotifierProvider.notifier).setIndex(0),
             );
           }

@@ -122,8 +122,8 @@ class _CreateParcelScreenState extends ConsumerState<CreateParcelScreen> {
     double charge = _calculateCharge(currentWeight);
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: const CustomAppBar(title: "Send Parcel"),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: CustomAppBar(title: "send_parcel".tr()),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -131,7 +131,7 @@ class _CreateParcelScreenState extends ConsumerState<CreateParcelScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionTitle("Pickup Details", primaryColor),
+              _buildSectionTitle("pickup_details".tr(), primaryColor),
               Card(
                 elevation: 2,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

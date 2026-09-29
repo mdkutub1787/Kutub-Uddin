@@ -12,9 +12,9 @@ import '../../notification/riverpod/notification_notifier.dart';
 import '../../support/riverpod/support_notifier.dart';
 import '../../../widgets/custom_app_bar.dart';
 import '../../../widgets/app_card.dart';
-import '../../../theme/app_colors.dart';
 import '../../../core/riverpod/navigation_notifier.dart';
 import '../../../widgets/loading_overlay.dart';
+import '../../../services/app_update_service.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -85,19 +85,19 @@ class ProfileScreen extends ConsumerWidget {
             if (!isDeliveryMan) ...[
               _buildSectionHeader(AppStrings.shoppingActivity.tr()),
               _buildMenuCard(context, [
-                _menuItem(Icons.shopping_bag_outlined, AppStrings.myOrdersMenu.tr(), () => Navigator.pushNamed(context, AppRoutes.myOrders)),
-                _menuItem(Icons.local_shipping_outlined, "My Parcels", () => Navigator.pushNamed(context, AppRoutes.myParcels)),
-                _menuItem(Icons.favorite_outline, AppStrings.wishlistMenu.tr(), () => Navigator.pushNamed(context, AppRoutes.wishlist)),
-                _menuItem(Icons.notifications_outlined, AppStrings.notices.tr(), () => Navigator.pushNamed(context, AppRoutes.notifications), badge: unreadNotifCount),
-                _menuItem(Icons.help_outline_rounded, AppStrings.support.tr(), () => Navigator.pushNamed(context, AppRoutes.support), badge: unreadSupportCount),
+                _menuItem(context, Icons.shopping_bag_outlined, AppStrings.myOrdersMenu.tr(), () => Navigator.pushNamed(context, AppRoutes.myOrders)),
+                _menuItem(context, Icons.local_shipping_outlined, "My Parcels", () => Navigator.pushNamed(context, AppRoutes.myParcels)),
+                _menuItem(context, Icons.favorite_outline, AppStrings.wishlistMenu.tr(), () => Navigator.pushNamed(context, AppRoutes.wishlist)),
+                _menuItem(context, Icons.notifications_outlined, AppStrings.notices.tr(), () => Navigator.pushNamed(context, AppRoutes.notifications), badge: unreadNotifCount),
+                _menuItem(context, Icons.help_outline_rounded, AppStrings.support.tr(), () => Navigator.pushNamed(context, AppRoutes.support), badge: unreadSupportCount),
               ]),
               const SizedBox(height: 20),
             ],
 
             _buildSectionHeader(AppStrings.accountSecurity.tr()),
             _buildMenuCard(context, [
-              _menuItem(Icons.lock_reset_rounded, AppStrings.changePassword.tr(), () => _showChangePasswordDialog(context, ref)),
-              _menuItem(Icons.mail_lock_rounded, AppStrings.resetViaEmail.tr(), () async {
+              _menuItem(context, Icons.lock_reset_rounded, AppStrings.changePassword.tr(), () => _showChangePasswordDialog(context, ref)),
+              _menuItem(context, Icons.mail_lock_rounded, AppStrings.resetViaEmail.tr(), () async {
                 if (user?.email != null) {
                 }
               }),
@@ -388,6 +388,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _statItem(BuildContext context, String value, String label, Color color, VoidCallback onTap) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -395,12 +396,12 @@ class ProfileScreen extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(color: color.withValues(alpha: 0.1), blurRadius: 15, offset: const Offset(0, 5)),
             ],
-            border: Border.all(color: color.withValues(alpha: 0.1)),
+            border: Border.all(color: isDark ? const Color(0xFF334155) : color.withValues(alpha: 0.1)),
           ),
           child: Column(
             children: [
@@ -410,7 +411,14 @@ class ProfileScreen extends ConsumerWidget {
                 child: Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color)),
               ),
               const SizedBox(height: 8),
-              Text(label, style: const TextStyle(fontSize: 10, color: Colors.black54, fontWeight: FontWeight.bold)),
+              Text(
+                label, 
+                style: TextStyle(
+                  fontSize: 10, 
+                  color: isDark ? Colors.white70 : Colors.black54, 
+                  fontWeight: FontWeight.bold
+                ),
+              ),
             ],
           ),
         ),
@@ -419,14 +427,16 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildMenuCard(BuildContext context, List<Widget> items) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(24),
+          border: isDark ? Border.all(color: const Color(0xFF334155), width: 1) : null,
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 20, offset: const Offset(0, 5)),
+            BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03), blurRadius: 20, offset: const Offset(0, 5)),
           ],
         ),
         child: Material(
@@ -439,15 +449,26 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _menuItem(IconData icon, String title, VoidCallback onTap, {int badge = 0}) {
+  Widget _menuItem(BuildContext context, IconData icon, String title, VoidCallback onTap, {int badge = 0}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       leading: Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, size: 20, color: Colors.grey[800]),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F172A) : Colors.grey[100], 
+          borderRadius: BorderRadius.circular(12)
+        ),
+        child: Icon(icon, size: 20, color: isDark ? Colors.white70 : Colors.grey[800]),
       ),
-      title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87)),
+      title: Text(
+        title, 
+        style: TextStyle(
+          fontSize: 15, 
+          fontWeight: FontWeight.w600, 
+          color: isDark ? Colors.white : Colors.black87
+        ),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -487,7 +508,7 @@ class ProfileScreen extends ConsumerWidget {
               title: Text(AppStrings.appearance.tr(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
               trailing: Switch.adaptive(
                 value: settings.themeMode == ThemeMode.dark,
-                activeColor: settings.primaryColor,
+                activeTrackColor: settings.primaryColor,
                 onChanged: (val) {
                    ref.read(settingsProvider.notifier).setThemeMode(val ? ThemeMode.dark : ThemeMode.light);
                 },
@@ -518,6 +539,18 @@ class ProfileScreen extends ConsumerWidget {
                 style: TextStyle(color: settings.primaryColor, fontWeight: FontWeight.bold)
               ),
               onTap: () => _showCurrencyPicker(context, ref, settings),
+            ),
+            const Divider(height: 1, indent: 55),
+            ListTile(
+              leading: const Icon(Icons.system_update_rounded),
+              title: Text(AppStrings.checkForUpdates.tr(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
+              onTap: () async {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(AppStrings.checkForUpdates.tr())),
+                );
+                await AppUpdateService.instance.checkForUpdate(isFlexible: false);
+              },
             ),
           ],
         ),
@@ -655,16 +688,17 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildUserInfoSection(BuildContext context, dynamic user, dynamic settings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 24, offset: const Offset(0, 8)),
+            BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04), blurRadius: 24, offset: const Offset(0, 8)),
           ],
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.1), width: 1.5),
+          border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.1), width: 1.5),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -674,7 +708,14 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppStrings.personalInfo.tr(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.black87)),
+                  Text(
+                    AppStrings.personalInfo.tr(), 
+                    style: TextStyle(
+                      fontSize: 16, 
+                      fontWeight: FontWeight.w800, 
+                      color: isDark ? Colors.white : Colors.black87
+                    ),
+                  ),
                   GestureDetector(
                     onTap: () => Navigator.pushNamed(context, AppRoutes.editProfile),
                     child: Text(AppStrings.update.tr(), style: TextStyle(color: settings.primaryColor, fontWeight: FontWeight.w900, fontSize: 14)),
@@ -682,13 +723,13 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1, color: Colors.black12),
+              Divider(height: 1, color: isDark ? const Color(0xFF334155) : Colors.black12),
               const SizedBox(height: 20),
-              _buildInfoRow(Icons.phone_android_rounded, AppStrings.phoneLabel.tr(), user?.phoneNumber ?? "Not provided"),
+              _buildInfoRow(context, Icons.phone_android_rounded, AppStrings.phoneLabel.tr(), user?.phoneNumber ?? "Not provided"),
               const SizedBox(height: 16),
-              _buildInfoRow(Icons.email_outlined, AppStrings.emailLabel.tr(), user?.email ?? ""),
+              _buildInfoRow(context, Icons.email_outlined, AppStrings.emailLabel.tr(), user?.email ?? ""),
               const SizedBox(height: 16),
-              _buildInfoRow(Icons.location_on_outlined, AppStrings.addressLabel.tr(), user?.address ?? "No address saved"),
+              _buildInfoRow(context, Icons.location_on_outlined, AppStrings.addressLabel.tr(), user?.address ?? "No address saved"),
             ],
           ),
         ),
@@ -696,25 +737,40 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
+  Widget _buildInfoRow(BuildContext context, IconData icon, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.grey.withValues(alpha: 0.1), 
+            color: isDark ? const Color(0xFF0F172A) : Colors.grey.withValues(alpha: 0.1), 
             borderRadius: BorderRadius.circular(12)
           ),
-          child: Icon(icon, size: 20, color: Colors.black54),
+          child: Icon(icon, size: 20, color: isDark ? Colors.white70 : Colors.black54),
         ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.bold)),
+              Text(
+                label, 
+                style: TextStyle(
+                  fontSize: 12, 
+                  color: isDark ? Colors.white54 : Colors.black54, 
+                  fontWeight: FontWeight.bold
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.black87)),
+              Text(
+                value, 
+                style: TextStyle(
+                  fontSize: 15, 
+                  fontWeight: FontWeight.w700, 
+                  color: isDark ? Colors.white : Colors.black87
+                ),
+              ),
             ],
           ),
         ),

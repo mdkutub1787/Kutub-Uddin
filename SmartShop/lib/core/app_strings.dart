@@ -181,4 +181,14 @@ class AppStrings {
   static const String adminAccessGranted = 'admin_access_granted';
   static const String loginFailed = 'login_failed';
   static const String registrationFailed = 'registration_failed';
+  static const String checkForUpdates = 'check_for_updates';
+  static const String upToDate = 'up_to_date';
+  static const String allPartnerShops = 'explore_shops';
+  static const String noShopsFound = 'no_shops';
+  static const String myWishlist = 'wishlist_count';
+  static const String emptyWishlist = 'cart_empty';
+  static const String emptyWishlistMsg = 'cart_empty_subtitle';
+  static const String continueShopping = 'shop_now';
+  static const String allCategories = 'categories_title';
+  static const String noProductsFound = 'no_products';
 }

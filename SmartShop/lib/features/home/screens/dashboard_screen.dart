@@ -25,12 +25,26 @@ import '../../../widgets/shimmer_loading.dart';
 import '../../../theme/app_colors.dart';
 import '../../shop/riverpod/shop_notifier.dart';
 import 'package:smart_shop/widgets/custom_loading.dart';
+import '../../../core/services/update_service.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UpdateService.instance.checkForUpdates(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final currency = settings.currencySymbol;
     final size = MediaQuery.of(context).size;
@@ -221,8 +235,8 @@ class DashboardScreen extends ConsumerWidget {
                     children: [
                       _buildSearchBar(context, ref, currency),
                       Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).scaffoldBackgroundColor,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,7 +245,7 @@ class DashboardScreen extends ConsumerWidget {
                             const FlashSaleTimer(),
                             const SizedBox(height: 10),
                             _buildPromoBanner(context, ref),
-                            _buildSectionHeader(context, "Explore Shops", () {
+                            _buildSectionHeader(context, "explore_shops".tr(), () {
                               Navigator.pushNamed(context, AppRoutes.allShops);
                             }),
                             _buildShopList(context, ref),
@@ -641,7 +655,7 @@ class DashboardScreen extends ConsumerWidget {
                         height: 60,
                         width: 60,
                         decoration: BoxDecoration(
-                          color: isSelected ? Theme.of(context).primaryColor : Colors.white,
+                          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(20),
                           image: hasImage 
                             ? DecorationImage(image: NetworkImage(cat.imageUrl), fit: BoxFit.cover)

@@ -28,6 +28,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: width,
       height: height,
@@ -35,15 +36,15 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: border,
+        border: border ?? (isDark ? Border.all(color: const Color(0xFF334155)) : Border.all(color: Colors.grey.withValues(alpha: 0.1))),
         boxShadow: elevation > 0 ? [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: elevation * 2,
             offset: Offset(0, elevation / 2),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
             blurRadius: elevation,
             offset: const Offset(0, 2),
           ),

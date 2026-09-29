@@ -89,14 +89,16 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
   }
 
   Widget _buildPremiumOrderCard(BuildContext context, dynamic order) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(24),
+        border: isDark ? Border.all(color: const Color(0xFF334155), width: 1) : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -129,11 +131,15 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
                         children: [
                           Text(
                             "${AppStrings.orderId.tr()} #${order.id.toString().substring(0, 8)}",
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900, 
+                              fontSize: 14,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
                           ),
                           Text(
                             DateFormat('dd MMM yyyy').format(order.date),
-                            style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.w500),
+                            style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey, fontSize: 12, fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
@@ -142,9 +148,13 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
                   _buildStatusBadge(order.status),
                 ],
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Divider(height: 1, thickness: 1, color: Color(0xFFF0F0F0)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Divider(
+                  height: 1, 
+                  thickness: 1, 
+                  color: isDark ? const Color(0xFF334155) : const Color(0xFFF0F0F0)
+                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -152,7 +162,7 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppStrings.itemsCount.tr(args: [order.items.length.toString()]), style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text(AppStrings.itemsCount.tr(args: [order.items.length.toString()]), style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
                         "${AppStrings.currency.tr()} ${NumberFormat('#,##,###').format(order.totalAmount.toInt())}",
@@ -176,8 +186,8 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
                         color: (order.status == 'Delivered') 
                             ? Colors.green
                             : (order.status == 'Assigned' || order.status == 'PickedUp' || order.status == 'OnTheWay') 
-                                ? Colors.black 
-                                : Colors.grey[300],
+                                ? (isDark ? Theme.of(context).primaryColor : Colors.black) 
+                                : (isDark ? const Color(0xFF334155) : Colors.grey[300]),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(

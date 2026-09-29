@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../riverpod/shop_notifier.dart';
 import '../../../widgets/shop_card.dart';
 import '../../../widgets/custom_app_bar.dart';
-import '../../../core/riverpod/settings_notifier.dart';
+import '../../../core/app_strings.dart';
 import 'package:smart_shop/widgets/custom_loading.dart';
 
 class AllShopsScreen extends ConsumerWidget {
@@ -13,15 +13,14 @@ class AllShopsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shopState = ref.watch(shopNotifierProvider);
-    final settings = ref.watch(settingsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: const CustomAppBar(title: "All Partner Shops"),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: CustomAppBar(title: AppStrings.allPartnerShops.tr()),
       body: shopState.when(
         data: (shops) {
           if (shops.isEmpty) {
-            return const Center(child: Text("No shops found at the moment."));
+            return Center(child: Text(AppStrings.noShopsFound.tr()));
           }
 
           return ListView.builder(

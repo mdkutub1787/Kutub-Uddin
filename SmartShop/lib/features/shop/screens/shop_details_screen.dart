@@ -42,12 +42,18 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
         slivers: [
           // Shop Cover Header
           SliverAppBar(
-            expandedHeight: 250.0,
+            expandedHeight: 220.0,
             pinned: true,
+            backgroundColor: primaryColor,
+            iconTheme: const IconThemeData(color: Colors.white),
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
                 shop.name,
-                style: const TextStyle(fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 10)]),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900, 
+                  color: Colors.white,
+                  shadows: [Shadow(color: Colors.black87, blurRadius: 10, offset: Offset(0, 2))],
+                ),
               ),
               background: Hero(
                 tag: 'shop_image_${shop.id}',
@@ -58,22 +64,43 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
                             image: NetworkImage(shop.imageUrl!),
                             fit: BoxFit.cover,
                           )
-                        : null,
-                    color: Colors.grey[300],
+                        : const DecorationImage(
+                            image: AssetImage('assets/images/promo_banner.png'),
+                            fit: BoxFit.cover,
+                          ),
                   ),
                   child: Stack(
                     children: [
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent, Colors.black.withValues(alpha: 0.7)],
+                            colors: [
+                              Colors.black.withValues(alpha: 0.8), 
+                              Colors.black.withValues(alpha: 0.2), 
+                              Colors.black.withValues(alpha: 0.85)
+                            ],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
                         ),
                       ),
                       if (shop.imageUrl == null || shop.imageUrl!.isEmpty || !shop.imageUrl!.startsWith('http'))
-                        Center(child: Icon(Icons.restaurant_rounded, size: 80, color: Colors.grey[500])),
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white24, width: 2),
+                                ),
+                                child: const Icon(Icons.storefront_rounded, size: 55, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -90,7 +117,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.star_rounded, color: Colors.orange, size: 20),
+                      const Icon(Icons.star_rounded, color: Colors.orange, size: 20),
                       const SizedBox(width: 4),
                       const Text("4.8 (120+ ratings)", style: TextStyle(fontWeight: FontWeight.bold)),
                       const Spacer(),
@@ -107,7 +134,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
                     children: [
                       Icon(Icons.location_on, color: Colors.grey[600], size: 16),
                       const SizedBox(width: 4),
-                      Expanded(child: Text(shop.address, style: TextStyle(color: Colors.grey[600]))),
+                      Expanded(child: Text(shop.address.isNotEmpty ? shop.address : "Kumarkhali, Kushtia, Bangladesh", style: TextStyle(color: Colors.grey[600]))),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -115,7 +142,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
                     children: [
                       Icon(Icons.delivery_dining, color: primaryColor, size: 16),
                       const SizedBox(width: 4),
-                      Text("Delivery inside Dhaka", style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold)),
+                      Text("Delivery inside Dhaka & Nationwide", style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -155,12 +182,12 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
                 ? SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(32.0),
+                        padding: const EdgeInsets.all(40.0),
                         child: Column(
                           children: [
-                            Icon(Icons.fastfood_outlined, size: 64, color: Colors.grey[300]),
+                            Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey[400]),
                             const SizedBox(height: 16),
-                            Text("No items found in this category", style: TextStyle(color: Colors.grey[600])),
+                            Text("no_products".tr(), style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -190,6 +217,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
 
   Widget _buildCategoryTab(String title, String? id, Color primaryColor) {
     final isSelected = _selectedCategoryId == id;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -200,14 +228,17 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? primaryColor : Colors.grey[200],
+          color: isSelected ? primaryColor : (isDark ? const Color(0xFF1E293B) : Colors.grey[200]),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? primaryColor : (isDark ? const Color(0xFF334155) : Colors.transparent),
+          ),
         ),
         child: Center(
           child: Text(
             title,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.black87,
+              color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
               fontWeight: FontWeight.bold,
             ),
           ),

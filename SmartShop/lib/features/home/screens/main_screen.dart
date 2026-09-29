@@ -85,7 +85,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         await ExitDialogHelper.showExitDialog(context);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF5F7FA),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Column(
           children: [
             if (connectivity == ConnectivityStatus.isDisconnected)
@@ -112,7 +112,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         ),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(30),
               topRight: Radius.circular(30),

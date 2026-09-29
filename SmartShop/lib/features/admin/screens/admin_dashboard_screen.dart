@@ -564,6 +564,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     VoidCallback onTap, {
     int badgeCount = 0,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
@@ -574,17 +575,17 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: color.withValues(alpha: 0.1),
+                  color: isDark ? Colors.black26 : color.withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
               ],
               border: Border.all(
-                color: color.withValues(alpha: 0.05),
+                color: isDark ? const Color(0xFF334155) : color.withValues(alpha: 0.05),
                 width: 2,
               ),
             ),
@@ -603,10 +604,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: Colors.black87,
+                    color: isDark ? Colors.white : Colors.black87,
                   ),
                   maxLines: 1,
                 ),
@@ -616,7 +617,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10,
-                    color: Colors.grey[600],
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,

@@ -55,7 +55,6 @@ class _AdminVerificationScreenState extends ConsumerState<AdminVerificationScree
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authNotifierProvider);
     final settings = ref.watch(settingsProvider);
     final primaryColor = settings.primaryColor;
     final size = MediaQuery.of(context).size;

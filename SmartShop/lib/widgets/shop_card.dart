@@ -19,17 +19,20 @@ class ShopCard extends ConsumerWidget {
     final primaryColor = ref.watch(settingsProvider).primaryColor;
     bool hasImage = shop.imageUrl != null && shop.imageUrl!.isNotEmpty && shop.imageUrl!.startsWith('http');
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: () => Navigator.pushNamed(context, AppRoutes.shopDetails, arguments: shop),
       child: Container(
         width: width,
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(24),
+          border: isDark ? Border.all(color: const Color(0xFF334155), width: 1) : null,
           boxShadow: [
             BoxShadow(
-              color: primaryColor.withValues(alpha: 0.04),
+              color: isDark ? Colors.black26 : primaryColor.withValues(alpha: 0.04),
               blurRadius: 16,
               offset: const Offset(0, 8),
             ),
@@ -45,7 +48,7 @@ class ShopCard extends ConsumerWidget {
                 height: 100,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: isDark ? const Color(0xFF0F172A) : Colors.grey[100],
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(24),
                     topRight: Radius.circular(24),
@@ -81,11 +84,11 @@ class ShopCard extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           shop.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -0.3,
-                            color: Colors.black87,
+                            color: isDark ? Colors.white : Colors.black87,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -149,12 +152,12 @@ class ShopCard extends ConsumerWidget {
                         children: [
                           const Icon(Icons.star_rounded, size: 14, color: Colors.orange),
                           const SizedBox(width: 4),
-                          const Text(
+                          Text(
                             "4.8",
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: Colors.black87,
+                              color: isDark ? Colors.white70 : Colors.black87,
                             ),
                           ),
                         ],

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import '../features/product/models/product_model.dart';
 import '../features/cart/riverpod/cart_notifier.dart';
 import '../features/wishlist/riverpod/wishlist_notifier.dart';
-import '../features/auth/riverpod/auth_notifier.dart';
 import '../../core/riverpod/settings_notifier.dart';
-import '../core/app_strings.dart';
 import '../routes/app_routes.dart';
 
 class ProductCard extends ConsumerWidget {
@@ -26,15 +23,18 @@ class ProductCard extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final currency = settings.currencySymbol;
     
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: width,
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(24),
+        border: isDark ? Border.all(color: const Color(0xFF334155), width: 1) : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: isDark ? Colors.black26 : Colors.black.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           )
@@ -62,7 +62,7 @@ class ProductCard extends ConsumerWidget {
                     width: double.infinity,
                     margin: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FA),
+                      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8F9FA),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: ClipRRect(
@@ -71,7 +71,7 @@ class ProductCard extends ConsumerWidget {
                         product.imageUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Center(
-                          child: Icon(Icons.image_not_supported_outlined, color: Colors.grey[300], size: 30),
+                          child: Icon(Icons.image_not_supported_outlined, color: Colors.grey[400], size: 30),
                         ),
                       ),
                     ),
@@ -109,7 +109,7 @@ class ProductCard extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: isDark ? const Color(0xFF1E293B).withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.9),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -134,7 +134,11 @@ class ProductCard extends ConsumerWidget {
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Colors.black87),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800, 
+                      fontSize: 13, 
+                      color: isDark ? Colors.white : Colors.black87
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -142,8 +146,8 @@ class ProductCard extends ConsumerWidget {
                     children: [
                       Text(
                         "$currency${product.price.toInt()}",
-                        style: const TextStyle(
-                          color: Color(0xFF2D958E),
+                        style: TextStyle(
+                          color: settings.primaryColor,
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
                           letterSpacing: -0.5,
@@ -156,7 +160,7 @@ class ProductCard extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.black87,
+                            color: isDark ? settings.primaryColor : Colors.black87,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(Icons.add_rounded, color: Colors.white, size: 16),

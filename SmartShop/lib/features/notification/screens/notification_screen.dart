@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:intl/intl.dart';
+import '../../../core/riverpod/settings_notifier.dart';
 import '../riverpod/notification_notifier.dart';
 import '../../support/riverpod/support_notifier.dart';
 import '../../auth/riverpod/auth_notifier.dart';
@@ -43,11 +44,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
     
     final isAdmin = auth?.role == 'admin' || auth?.role == 'super_admin';
 
+    final settings = ref.watch(settingsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
-          _buildPremiumHeader(0, 0, isAdmin),
+          _buildPremiumHeader(0, 0, isAdmin, settings),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -62,16 +66,16 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
     );
   }
 
-  Widget _buildPremiumHeader(int noticeCount, int supportCount, bool isAdmin) {
+  Widget _buildPremiumHeader(int noticeCount, int supportCount, bool isAdmin, dynamic settings) {
     return Container(
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top, bottom: 20),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1B3128),
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: settings.primaryColor,
+        borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))
         ],
       ),
@@ -90,9 +94,9 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
                     child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
                   ),
                 ),
-                const Text(
-                  "Notification Center",
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  AppStrings.notificationCenter.tr(),
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 if (isAdmin)
                   GestureDetector(
@@ -127,12 +131,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
                   BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 2))
                 ]
               ),
-              labelColor: const Color(0xFF1B3128),
+              labelColor: settings.primaryColor,
               unselectedLabelColor: Colors.white70,
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              tabs: const [
-                Tab(text: "Notices"),
-                Tab(text: "Support"),
+              tabs: [
+                Tab(text: AppStrings.notices.tr()),
+                Tab(text: AppStrings.support.tr()),
               ],
             ),
           ),
@@ -175,12 +179,15 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
   }
 
   Widget _buildNotificationCard(BuildContext context, dynamic notification, bool isAdmin, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final settings = ref.watch(settingsProvider);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 4))],
+        border: isDark ? Border.all(color: const Color(0xFF334155)) : null,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Material(
         color: Colors.transparent,
@@ -195,10 +202,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2F3ED),
+                    color: settings.primaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(Icons.notifications_active_rounded, color: Color(0xFF1B3128), size: 24),
+                  child: Icon(Icons.notifications_active_rounded, color: settings.primaryColor, size: 24),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -209,16 +216,30 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(notification.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF1B3128)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              notification.title, 
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold, 
+                                fontSize: 15,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                              maxLines: 1, 
+                              overflow: TextOverflow.ellipsis
+                            ),
                           ),
                           Text(
-                            DateFormat('dd MMM').format(notification.timestamp),
-                            style: TextStyle(color: Colors.grey[400], fontSize: 11, fontWeight: FontWeight.bold),
+                            DateFormat('dd MMM').format(notification.date), 
+                            style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[500], fontSize: 11)
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(notification.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.grey[600], fontSize: 13, height: 1.4)),
+                      Text(
+                        notification.message, 
+                        style: TextStyle(color: isDark ? Colors.grey[300] : Colors.grey[600], fontSize: 13), 
+                        maxLines: 2, 
+                        overflow: TextOverflow.ellipsis
+                      ),
                       if (isAdmin) ...[
                         const SizedBox(height: 10),
                         Row(
@@ -235,7 +256,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> with Si
                             ),
                           ],
                         )
-                      ]
+                      ],
                     ],
                   ),
                 ),

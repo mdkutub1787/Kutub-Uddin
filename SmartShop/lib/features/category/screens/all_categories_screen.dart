@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../core/app_strings.dart';
 import '../riverpod/category_notifier.dart';
 import '../../product/riverpod/product_notifier.dart';
 import '../../../routes/app_routes.dart';
@@ -16,12 +17,15 @@ class AllCategoriesScreen extends ConsumerWidget {
     final categoryState = ref.watch(categoryNotifierProvider);
     final settings = ref.watch(settingsProvider);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: const CustomAppBar(title: "All Categories"),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: CustomAppBar(title: AppStrings.allCategories.tr()),
       body: categoryState.when(
         data: (categories) {
           if (categories.isEmpty) {
-            return const Center(child: Text("No categories found"));
+            return Center(child: Text(AppStrings.noProductsFound.tr()));
           }
 
           return GridView.builder(
@@ -51,19 +55,19 @@ class AllCategoriesScreen extends ConsumerWidget {
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(20),
                           image: hasImage 
                             ? DecorationImage(image: NetworkImage(cat.imageUrl), fit: BoxFit.cover)
                             : null,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
+                              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
                               blurRadius: 10,
                               offset: const Offset(0, 5),
                             )
                           ],
-                          border: Border.all(color: Colors.grey[100]!),
+                          border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.withValues(alpha: 0.15)),
                         ),
                         child: !hasImage 
                           ? Icon(Icons.category, color: settings.primaryColor, size: 32)
