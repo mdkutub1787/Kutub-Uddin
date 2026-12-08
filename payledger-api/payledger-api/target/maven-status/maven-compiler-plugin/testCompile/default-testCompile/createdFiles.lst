@@ -1,0 +1,11 @@
+com\kutub\payledger\auth\service\AuthServiceTest.class
+com\kutub\payledger\ledger\service\LedgerServiceTest.class
+com\kutub\payledger\notification\listener\TransactionAlertListenerTest.class
+com\kutub\payledger\notification\service\NotificationServiceTest.class
+com\kutub\payledger\LedgerIntegrationTest.class
+com\kutub\payledger\wallet\service\WalletServiceTest.class
+com\kutub\payledger\auth\service\OtpServiceTest.class
+com\kutub\payledger\user\service\UserServiceTest.class
+com\kutub\payledger\auth\service\RefreshTokenServiceTest.class
+com\kutub\payledger\PayledgerApiApplicationTests.class
+com\kutub\payledger\beneficiary\service\BeneficiaryServiceTest.class
