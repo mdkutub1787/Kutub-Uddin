@@ -245,37 +245,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      _buildQuickLoginButton(
-                        name: 'Admin',
-                        username: 'mdkutub150@gmail.com',
-                        password: '000000',
-                        theme: Theme.of(context),
-                      ),
-                      _buildQuickLoginButton(
-                        name: 'Owner',
-                        username: 'mdkutub15@gmail.com',
-                        password: '000000',
-                        theme: Theme.of(context),
-                      ),
-                      _buildQuickLoginButton(
-                        name: 'Customer',
-                        username: 'mdkutub1@gmail.com',
-                        password: '000000',
-                        theme: Theme.of(context),
-                      ),
-                      _buildQuickLoginButton(
-                        name: 'Rider',
-                        username: 'mdkutub@gmail.com',
-                        password: '000000',
-                        theme: Theme.of(context),
-                      ),
-                    ],
-                  ),
+                  // Wrap(
+                  //   alignment: WrapAlignment.center,
+                  //   spacing: 12,
+                  //   runSpacing: 12,
+                  //   children: [
+                  //     _buildQuickLoginButton(
+                  //       name: 'Admin',
+                  //       username: 'mdkutub150@gmail.com',
+                  //       password: '000000',
+                  //       theme: Theme.of(context),
+                  //     ),
+                  //     _buildQuickLoginButton(
+                  //       name: 'Owner',
+                  //       username: 'mdkutub15@gmail.com',
+                  //       password: '000000',
+                  //       theme: Theme.of(context),
+                  //     ),
+                  //     _buildQuickLoginButton(
+                  //       name: 'Customer',
+                  //       username: 'mdkutub1@gmail.com',
+                  //       password: '000000',
+                  //       theme: Theme.of(context),
+                  //     ),
+                  //     _buildQuickLoginButton(
+                  //       name: 'Rider',
+                  //       username: 'mdkutub@gmail.com',
+                  //       password: '000000',
+                  //       theme: Theme.of(context),
+                  //     ),
+                  //   ],
+                  // ),
                   const SizedBox(height: 40),
                 ],
               ),

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
@@ -27,11 +29,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        val props = Properties()
+        val propFile = rootProject.file("local.properties")
+        if (propFile.exists()) {
+            props.load(propFile.inputStream())
+        }
+
+        create("release") {
+            val keystoreFile = file("smartshop-release.jks")
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = props.getProperty("RELEASE_STORE_PASSWORD") ?: "smartshop123"
+                keyAlias = props.getProperty("RELEASE_KEY_ALIAS") ?: "smartshop-key"
+                keyPassword = props.getProperty("RELEASE_KEY_PASSWORD") ?: "smartshop123"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
