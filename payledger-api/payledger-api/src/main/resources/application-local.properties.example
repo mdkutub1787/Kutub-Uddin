@@ -1,5 +1,0 @@
-# Copy this file to application-local.properties and fill in your local credentials
-app.mail.enabled=true
-app.mail.from=your-email@gmail.com
-spring.mail.username=your-email@gmail.com
-spring.mail.password=your-16-char-gmail-app-password
